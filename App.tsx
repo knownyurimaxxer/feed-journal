@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import {
@@ -30,10 +30,7 @@ const SPLASH_MAX_MS = 4000;
 function preloadIconFonts(): Promise<unknown> {
 	const loadFont = (icons: unknown) =>
 		(icons as { loadFont?: () => Promise<void> }).loadFont?.();
-	return Promise.allSettled([
-		loadFont(Ionicons),
-		loadFont(MaterialCommunityIcons),
-	]);
+	return Promise.allSettled([loadFont(Ionicons)]);
 }
 
 export default function App() {

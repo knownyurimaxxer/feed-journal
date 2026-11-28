@@ -218,7 +218,7 @@ export const en = {
 		"The idea for this app comes from {post} by {author} on Tumblr.",
 	"credits.ideaPost": "this post",
 	"credits.madeBy": "Made by {developer}.",
-	"credits.icons": "{ionicons} by {ionic} and {mdi} by {pictogrammers}.",
+	"credits.icons": "{ionicons} by {ionic}.",
 	"credits.kofi": "If you ever feel like it, I have a Ko-fi!",
 } as const;
 

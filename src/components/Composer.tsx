@@ -14,9 +14,10 @@ import {
 	StyleSheet,
 	Text,
 	TextInput,
+	TextStyle,
 	View,
 } from "react-native";
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MAX_TAG_LENGTH, MAX_TITLE } from "../constants";
 import { MessageKey } from "../i18n";
@@ -59,49 +60,80 @@ type Props = {
 	onSave: (draft: Draft) => void;
 };
 
-type Tool = {
-	icon: ComponentProps<typeof MaterialCommunityIcons>["name"];
+type IconName = ComponentProps<typeof Ionicons>["name"];
+
+/**
+ * What a toolbar button shows. Ionicons has no bold, italic, strikethrough,
+ * heading, quote or numbered-list symbols, so those buttons show a styled
+ * letter instead of an icon.
+ */
+type Glyph = { icon: IconName } | { text: string; textStyle?: TextStyle };
+
+type Tool = Glyph & {
 	/** Text (see i18n) for the button's accessibility label. */
 	label: MessageKey;
 	run: (text: string, sel: Selection) => EditResult;
 };
 
+function ToolGlyph({ tool, color }: { tool: Tool; color: string }) {
+	if ("icon" in tool) {
+		return <Ionicons name={tool.icon} size={22} color={color} />;
+	}
+	return (
+		<Text
+			allowFontScaling={false}
+			style={[
+				{ color, fontSize: 19, lineHeight: 24, fontWeight: "700" },
+				tool.textStyle,
+			]}
+		>
+			{tool.text}
+		</Text>
+	);
+}
+
 const TOOLS: Tool[] = [
 	{
-		icon: "format-bold",
+		text: "B",
+		textStyle: { fontWeight: "900" },
 		label: "tool.bold",
 		run: (t, s) => toggleWrap(t, s, "**"),
 	},
 	{
-		icon: "format-italic",
+		text: "I",
+		textStyle: { fontStyle: "italic" },
 		label: "tool.italic",
 		run: (t, s) => toggleWrap(t, s, "*"),
 	},
 	{
-		icon: "format-strikethrough",
+		text: "S",
+		textStyle: { textDecorationLine: "line-through" },
 		label: "tool.strike",
 		run: (t, s) => toggleWrap(t, s, "~~"),
 	},
-	{ icon: "link-variant", label: "tool.link", run: toggleLink },
+	{ icon: "link-outline", label: "tool.link", run: toggleLink },
 	{ icon: "image-outline", label: "tool.image", run: toggleImage },
 	{
-		icon: "format-header-pound",
+		text: "H",
+		textStyle: { fontWeight: "800" },
 		label: "tool.heading",
 		run: (t, s) => toggleLinePrefix(t, s, "heading"),
 	},
 	{
-		icon: "format-quote-close",
+		text: "\u201C",
+		textStyle: { fontSize: 30, lineHeight: 34 },
 		label: "tool.quote",
 		run: (t, s) => toggleLinePrefix(t, s, "quote"),
 	},
-	{ icon: "code-braces", label: "tool.code", run: toggleCodeBlock },
+	{ icon: "code-slash-outline", label: "tool.code", run: toggleCodeBlock },
 	{
-		icon: "format-list-bulleted",
+		icon: "list-outline",
 		label: "tool.bullets",
 		run: (t, s) => toggleLinePrefix(t, s, "bullet"),
 	},
 	{
-		icon: "format-list-numbered",
+		text: "1.",
+		textStyle: { fontSize: 17 },
 		label: "tool.numbers",
 		run: (t, s) => toggleLinePrefix(t, s, "ordered"),
 	},
@@ -110,7 +142,7 @@ const TOOLS: Tool[] = [
 /** Only with Obsidian compatibility on. */
 const TASK_TOOLS: Tool[] = [
 	{
-		icon: "format-list-checks",
+		icon: "checkbox-outline",
 		label: "tool.checklist",
 		run: (t, s) => toggleLinePrefix(t, s, "task"),
 	},
@@ -118,7 +150,7 @@ const TASK_TOOLS: Tool[] = [
 
 /** Buttons for pictures, voice notes and screen recordings. Only with Obsidian active (see `media`). */
 const MEDIA_TOOLS: {
-	icon: ComponentProps<typeof MaterialCommunityIcons>["name"];
+	icon: IconName;
 	label: MessageKey;
 	/** Which function of useMediaCapture the button runs. */
 	run: "pickImages" | "toggleAudio" | "toggleScreen";
@@ -126,19 +158,19 @@ const MEDIA_TOOLS: {
 	mode: "audio" | "screen" | null;
 }[] = [
 	{
-		icon: "image-plus",
+		icon: "images-outline",
 		label: "media.addImage",
 		run: "pickImages",
 		mode: null,
 	},
 	{
-		icon: "microphone",
+		icon: "mic-outline",
 		label: "media.recordAudio",
 		run: "toggleAudio",
 		mode: "audio",
 	},
 	{
-		icon: "record-circle-outline",
+		icon: "radio-button-on-outline",
 		label: "media.recordScreen",
 		run: "toggleScreen",
 		mode: "screen",
@@ -522,7 +554,7 @@ export default function Composer({
 									}
 									accessibilityLabel={t("media.stop")}
 								>
-									<MaterialCommunityIcons
+									<Ionicons
 										name="stop-circle-outline"
 										size={20}
 										color={readableOn(theme.accent)}
@@ -553,11 +585,7 @@ export default function Composer({
 										onPress={() => applyTool(tool)}
 										accessibilityLabel={t(tool.label)}
 									>
-										<MaterialCommunityIcons
-											name={tool.icon}
-											size={22}
-											color={onBg}
-										/>
+										<ToolGlyph tool={tool} color={onBg} />
 									</Pressable>
 								))}
 								{media && (
@@ -590,7 +618,7 @@ export default function Composer({
 														tool.label,
 													)}
 												>
-													<MaterialCommunityIcons
+													<Ionicons
 														name={
 															on
 																? "stop-circle-outline"

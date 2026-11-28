@@ -117,8 +117,10 @@ export default function SettingsModal({
 	const insets = useSafeAreaInsets(); // known from the first frame (see App)
 	// Voice note and screen recording quality; only the codecs the phone can record are offered.
 	const q = settings.mediaQuality;
-	const setQuality = (change: Partial<typeof q>) =>
+	const setQuality = (change: Partial<typeof q>) => {
+		haptic("action");
 		update("mediaQuality", { ...q, ...change });
+	};
 	const screenCodecs = useMemo(() => supportedScreenCodecs(), []);
 	const { t, systemLanguage } = useI18n();
 	const s = useMemo(() => makeStyles(theme), [theme]);
@@ -402,7 +404,13 @@ export default function SettingsModal({
 							{t("settings.folderHint")}
 						</Text>
 						<View style={s.btnRow}>
-							<Pressable style={s.btn} onPress={onPickFolder}>
+							<Pressable
+								style={s.btn}
+								onPress={() => {
+									haptic("action");
+									onPickFolder();
+								}}
+							>
 								<Text style={s.btnText}>
 									{t("settings.chooseFolder")}
 								</Text>
@@ -410,7 +418,10 @@ export default function SettingsModal({
 							{settings.folderUri && (
 								<Pressable
 									style={[s.btn, s.btnGhost]}
-									onPress={() => update("folderUri", null)}
+									onPress={() => {
+										haptic("action");
+										update("folderUri", null);
+									}}
 								>
 									<Text
 										style={[
@@ -454,7 +465,13 @@ export default function SettingsModal({
 								{t("settings.vaultHint")}
 							</Text>
 							<View style={s.btnRow}>
-								<Pressable style={s.btn} onPress={onPickVault}>
+								<Pressable
+									style={s.btn}
+									onPress={() => {
+										haptic("action");
+										onPickVault();
+									}}
+								>
 									<Text style={s.btnText}>
 										{t("settings.chooseFolder")}
 									</Text>
@@ -462,7 +479,10 @@ export default function SettingsModal({
 								{settings.vaultUri && (
 									<Pressable
 										style={[s.btn, s.btnGhost]}
-										onPress={() => update("vaultUri", null)}
+										onPress={() => {
+											haptic("action");
+											update("vaultUri", null);
+										}}
 									>
 										<Text
 											style={[
@@ -728,7 +748,13 @@ export default function SettingsModal({
 								))}
 							</View>
 							<View style={s.btnRow}>
-								<Pressable style={s.btn} onPress={onPickPhoto}>
+								<Pressable
+									style={s.btn}
+									onPress={() => {
+										haptic("action");
+										onPickPhoto();
+									}}
+								>
 									<Text style={s.btnText}>
 										{settings.avatarImage
 											? t("settings.changePhoto")
@@ -738,7 +764,10 @@ export default function SettingsModal({
 								{settings.avatarImage && (
 									<Pressable
 										style={[s.btn, s.btnGhost]}
-										onPress={onRemovePhoto}
+										onPress={() => {
+											haptic("action");
+											onRemovePhoto();
+										}}
 									>
 										<Text
 											style={[
@@ -1055,11 +1084,6 @@ export default function SettingsModal({
 							{fill(t("credits.icons"), {
 								ionicons: link("Ionicons", LINKS.ionicons),
 								ionic: link("@ionic", LINKS.ionic),
-								mdi: link("Material Design Icons", LINKS.mdi),
-								pictogrammers: link(
-									"@pictogrammers",
-									LINKS.pictogrammers,
-								),
 							})}
 						</Text>
 						<Text style={[s.body, { marginTop: 8 }]}>

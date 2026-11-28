@@ -199,6 +199,4 @@ export const LINKS = {
 	kofi: "https://ko-fi.com/knownyurimaxxer",
 	ionicons: "https://ionic.io/ionicons",
 	ionic: "https://ionic.io/",
-	mdi: "https://pictogrammers.com/library/mdi/",
-	pictogrammers: "https://pictogrammers.com/",
 } as const;
