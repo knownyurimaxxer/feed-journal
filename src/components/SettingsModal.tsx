@@ -117,8 +117,10 @@ export default function SettingsModal({
 	const insets = useSafeAreaInsets(); // known from the first frame (see App)
 	// Voice note and screen recording quality; only the codecs the phone can record are offered.
 	const q = settings.mediaQuality;
-	const setQuality = (change: Partial<typeof q>) =>
+	const setQuality = (change: Partial<typeof q>) => {
+		haptic("action");
 		update("mediaQuality", { ...q, ...change });
+	};
 	const screenCodecs = useMemo(() => supportedScreenCodecs(), []);
 	const { t, systemLanguage } = useI18n();
 	const s = useMemo(() => makeStyles(theme), [theme]);
@@ -728,7 +730,13 @@ export default function SettingsModal({
 								))}
 							</View>
 							<View style={s.btnRow}>
-								<Pressable style={s.btn} onPress={onPickPhoto}>
+								<Pressable
+									style={s.btn}
+									onPress={() => {
+										haptic("action");
+										onPickPhoto();
+									}}
+								>
 									<Text style={s.btnText}>
 										{settings.avatarImage
 											? t("settings.changePhoto")
@@ -738,7 +746,10 @@ export default function SettingsModal({
 								{settings.avatarImage && (
 									<Pressable
 										style={[s.btn, s.btnGhost]}
-										onPress={onRemovePhoto}
+										onPress={() => {
+											haptic("action");
+											onRemovePhoto();
+										}}
 									>
 										<Text
 											style={[
