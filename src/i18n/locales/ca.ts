@@ -218,6 +218,6 @@ export const ca: Messages = {
 	"credits.idea": "La idea d'aquesta app ve de {post} de {author} a Tumblr.",
 	"credits.ideaPost": "aquesta publicació",
 	"credits.madeBy": "Feta per {developer}.",
-	"credits.icons": "{ionicons} de {ionic} i {mdi} de {pictogrammers}.",
+	"credits.icons": "{ionicons} de {ionic}.",
 	"credits.kofi": "Si algun dia et ve de gust, tinc un Ko-fi!",
 };

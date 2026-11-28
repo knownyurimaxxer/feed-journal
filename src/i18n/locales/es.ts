@@ -219,6 +219,6 @@ export const es: Messages = {
 		"La idea de esta app viene de {post} de {author} en Tumblr.",
 	"credits.ideaPost": "esta publicación",
 	"credits.madeBy": "Hecho por {developer}.",
-	"credits.icons": "{ionicons} de {ionic} y {mdi} de {pictogrammers}.",
+	"credits.icons": "{ionicons} de {ionic}.",
 	"credits.kofi": "Si algún día te apetece, ¡tengo Ko-fi!",
 };

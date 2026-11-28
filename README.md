@@ -71,9 +71,7 @@ it, and `npm run check` to run the type check and the tests.
 
 ## Credits
 
-[Ionicons](https://ionic.io/ionicons) by [@ionic](https://ionic.io/) and
-[Material Design Icons](https://pictogrammers.com/library/mdi/) by
-[@pictogrammers](https://pictogrammers.com/).
+[Ionicons](https://ionic.io/ionicons) by [@ionic](https://ionic.io/).
 
 The idea for this app comes from
 [this post](https://www.tumblr.com/rubensmuse/831592820192280576/killer-new-startup-idea-phone-app-called-the)

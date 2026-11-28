@@ -216,6 +216,6 @@ export const gl: Messages = {
 	"credits.idea": "A idea desta app vén de {post} de {author} en Tumblr.",
 	"credits.ideaPost": "esta publicación",
 	"credits.madeBy": "Feito por {developer}.",
-	"credits.icons": "{ionicons} de {ionic} e {mdi} de {pictogrammers}.",
+	"credits.icons": "{ionicons} de {ionic}.",
 	"credits.kofi": "Se algún día che apetece, teño un Ko-fi!",
 };

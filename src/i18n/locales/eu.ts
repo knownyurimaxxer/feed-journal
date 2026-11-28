@@ -219,6 +219,6 @@ export const eu: Messages = {
 		"Aplikazio honen ideia {post} dator, {author}(e)k Tumblr-en idatzia.",
 	"credits.ideaPost": "argitalpen honetatik",
 	"credits.madeBy": "{developer}(e)k egina.",
-	"credits.icons": "{ionicons} ({ionic}) eta {mdi} ({pictogrammers}).",
+	"credits.icons": "{ionicons} ({ionic}).",
 	"credits.kofi": "Noizbait gogoa baduzu, Ko-fi bat daukat!",
 };

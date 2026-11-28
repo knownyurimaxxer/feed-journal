@@ -6,7 +6,7 @@ import {
 	Text,
 	View,
 } from "react-native";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import {
 	setAudioModeAsync,
 	useAudioPlayer,
@@ -39,8 +39,8 @@ export default function MediaPlayer({ media }: Props) {
 	if (!uri) {
 		return (
 			<View style={s.row}>
-				<MaterialCommunityIcons
-					name="file-question-outline"
+				<Ionicons
+					name="help-circle-outline"
 					size={22}
 					color={theme.text + "99"}
 				/>
@@ -74,7 +74,7 @@ function AudioNote({ uri, name, s }: NoteProps) {
 				onPress={() => setStarted(true)}
 				accessibilityLabel={t("player.play")}
 			>
-				<MaterialCommunityIcons
+				<Ionicons
 					name="play"
 					size={22}
 					color={readableOn(theme.accent)}
@@ -123,7 +123,7 @@ function ActiveAudio({ uri, s }: { uri: string; s: Styles }) {
 					status.playing ? "player.pause" : "player.play",
 				)}
 			>
-				<MaterialCommunityIcons
+				<Ionicons
 					name={status.playing ? "pause" : "play"}
 					size={22}
 					color={readableOn(theme.accent)}
@@ -170,7 +170,7 @@ function VideoNote({ uri, name, s }: NoteProps) {
 			accessibilityLabel={t("player.playVideo")}
 		>
 			<View style={s.playButtonBig}>
-				<MaterialCommunityIcons
+				<Ionicons
 					name="play"
 					size={34}
 					color={readableOn(theme.accent)}

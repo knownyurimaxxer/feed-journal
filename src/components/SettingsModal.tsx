@@ -1084,11 +1084,6 @@ export default function SettingsModal({
 							{fill(t("credits.icons"), {
 								ionicons: link("Ionicons", LINKS.ionicons),
 								ionic: link("@ionic", LINKS.ionic),
-								mdi: link("Material Design Icons", LINKS.mdi),
-								pictogrammers: link(
-									"@pictogrammers",
-									LINKS.pictogrammers,
-								),
 							})}
 						</Text>
 						<Text style={[s.body, { marginTop: 8 }]}>
