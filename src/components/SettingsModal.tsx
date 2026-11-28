@@ -404,7 +404,13 @@ export default function SettingsModal({
 							{t("settings.folderHint")}
 						</Text>
 						<View style={s.btnRow}>
-							<Pressable style={s.btn} onPress={onPickFolder}>
+							<Pressable
+								style={s.btn}
+								onPress={() => {
+									haptic("action");
+									onPickFolder();
+								}}
+							>
 								<Text style={s.btnText}>
 									{t("settings.chooseFolder")}
 								</Text>
@@ -412,7 +418,10 @@ export default function SettingsModal({
 							{settings.folderUri && (
 								<Pressable
 									style={[s.btn, s.btnGhost]}
-									onPress={() => update("folderUri", null)}
+									onPress={() => {
+										haptic("action");
+										update("folderUri", null);
+									}}
 								>
 									<Text
 										style={[
@@ -456,7 +465,13 @@ export default function SettingsModal({
 								{t("settings.vaultHint")}
 							</Text>
 							<View style={s.btnRow}>
-								<Pressable style={s.btn} onPress={onPickVault}>
+								<Pressable
+									style={s.btn}
+									onPress={() => {
+										haptic("action");
+										onPickVault();
+									}}
+								>
 									<Text style={s.btnText}>
 										{t("settings.chooseFolder")}
 									</Text>
@@ -464,7 +479,10 @@ export default function SettingsModal({
 								{settings.vaultUri && (
 									<Pressable
 										style={[s.btn, s.btnGhost]}
-										onPress={() => update("vaultUri", null)}
+										onPress={() => {
+											haptic("action");
+											update("vaultUri", null);
+										}}
 									>
 										<Text
 											style={[
