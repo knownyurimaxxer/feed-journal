@@ -1,17 +1,33 @@
-import { ComponentRef, RefObject, useMemo } from "react";
+import {
+	ComponentRef,
+	RefObject,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import { Platform, StyleSheet, Text, TextInput } from "react-native";
 import { useObsidian } from "../theme/ObsidianContext";
 import { useTheme } from "../theme/ThemeContext";
 import { Selection, Theme } from "../types";
 import { linkColor } from "../utils/format";
-import { activeLineRange, liveSpans, Span } from "../utils/liveStyle";
+import {
+	applyDisplayEdit,
+	buildDisplay,
+	DisplayMap,
+	identityMap,
+	toDisplayPos,
+	toRawPos,
+} from "../utils/displayMap";
+import { activeLineRange, Span } from "../utils/liveStyle";
 
 type Props = {
 	inputRef: RefObject<ComponentRef<typeof TextInput> | null>;
 	value: string;
 	/** Raw mode: plain monospace Markdown, no live styling. */
 	raw: boolean;
-	focused: boolean;
+	/** Not used: what is shown follows the cursor (see below). */
+	focused?: boolean;
 	selection: Selection;
 	forcedSelection: Selection | undefined;
 	placeholder: string;
@@ -21,16 +37,21 @@ type Props = {
 	onBlur: () => void;
 };
 
+/** After the text under the cursor changes, native cursor events of the old text are ignored for this long (ms). */
+const GUARD_MS = 300;
+
 /**
  * A text input that shows the Markdown formatted while you type.
- * The text itself is never changed: the styling is applied by giving the
- * input styled <Text> children (see utils/liveStyle.ts).
+ * The styling is applied by giving the input styled <Text> children (see
+ * utils/liveStyle.ts). The address of a link is left out of what the input
+ * shows while the cursor is not on that line (see utils/displayMap.ts), so
+ * everything this component receives and reports (text, cursor, edits) is
+ * in terms of the REAL Markdown; it translates at the input's edge.
  */
 export default function LiveInput({
 	inputRef,
 	value,
 	raw,
-	focused,
 	selection,
 	forcedSelection,
 	placeholder,
@@ -43,22 +64,97 @@ export default function LiveInput({
 	const st = useMemo(() => makeStyles(theme), [theme]);
 	const { enabled: obsidian } = useObsidian();
 
-	// Only the lines being edited matter, so the styled text is rebuilt when
-	// the cursor changes line, not on every cursor move.
-	const [first, last] = focused
-		? activeLineRange(value, selection)
-		: [-1, -1];
+	// Lines being edited keep their syntax visible. This follows the cursor
+	// (not whether the input has focus): a focus event can arrive before the
+	// cursor position it belongs to, and the display would change under it.
+	const [first, last] = activeLineRange(value, selection);
+	const map = useMemo<DisplayMap>(
+		() =>
+			raw
+				? identityMap(value)
+				: buildDisplay(value, [first, last], { obsidian }),
+		[value, raw, first, last, obsidian],
+	);
 	const children = useMemo(() => {
 		if (raw) return value ? <Text style={st.raw}>{value}</Text> : null;
-		const spans = liveSpans(value, first < 0 ? null : [first, last], {
-			obsidian,
-		});
-		return spans.map((span, i) => (
+		return map.spans.map((span, i) => (
 			<Text key={i} style={spanStyle(span, st)}>
 				{span.text}
 			</Text>
 		));
-	}, [value, raw, first, last, st, obsidian]);
+	}, [map, raw, value, st]);
+
+	// Handlers read the newest values through refs (they can fire before a re-render).
+	const mapRef = useRef(map);
+	mapRef.current = map;
+	const valueRef = useRef(value);
+	valueRef.current = value;
+	const selectionRef = useRef(selection);
+	selectionRef.current = selection;
+
+	// When what the input shows changes without the user typing (the cursor
+	// went to another line, a toolbar action, Markdown view on/off) the cursor
+	// has to be set again, because its place in the new display text is not
+	// the same number. `push` is that cursor; `guard` makes the input ignore
+	// the cursor events of the old text until it has settled.
+	const [push, setPush] = useState<Selection | undefined>();
+	const pushRef = useRef(push);
+	pushRef.current = push;
+	const guard = useRef<{ sel: Selection; until: number } | null>(null);
+	const previous = useRef({ first, last, raw, forcedSelection });
+	const clearPush = () => {
+		if (pushRef.current) {
+			pushRef.current = undefined;
+			setPush(undefined);
+		}
+	};
+
+	useLayoutEffect(() => {
+		const before = previous.current;
+		previous.current = { first, last, raw, forcedSelection };
+		const moved =
+			before.first !== first ||
+			before.last !== last ||
+			before.raw !== raw;
+		const forcedNew =
+			forcedSelection !== undefined &&
+			forcedSelection !== before.forcedSelection;
+		if (!moved && !forcedNew) return;
+		const m = mapRef.current;
+		const target = {
+			start: toDisplayPos(m, selectionRef.current.start),
+			end: toDisplayPos(m, selectionRef.current.end),
+		};
+		guard.current = { sel: target, until: Date.now() + GUARD_MS };
+		pushRef.current = target;
+		setPush(target);
+	}, [first, last, raw, forcedSelection]);
+
+	const handleChangeText = (text: string) => {
+		clearPush();
+		onChangeText(
+			raw
+				? text
+				: applyDisplayEdit(mapRef.current, valueRef.current, text),
+		);
+	};
+
+	const handleSelectionChange = (sel: Selection) => {
+		const g = guard.current;
+		if (g) {
+			if (sel.start === g.sel.start && sel.end === g.sel.end)
+				guard.current = null;
+			else if (Date.now() < g.until)
+				return; // the old text's cursor, not the user's
+			else guard.current = null;
+		}
+		clearPush();
+		const m = mapRef.current;
+		onSelectionChange({
+			start: toRawPos(m, sel.start),
+			end: toRawPos(m, sel.end),
+		});
+	};
 
 	return (
 		<TextInput
@@ -70,10 +166,10 @@ export default function LiveInput({
 			textAlignVertical="top"
 			placeholder={placeholder}
 			placeholderTextColor={theme.text + "77"}
-			selection={forcedSelection}
-			onChangeText={onChangeText}
+			selection={push}
+			onChangeText={handleChangeText}
 			onSelectionChange={(e) =>
-				onSelectionChange(e.nativeEvent.selection)
+				handleSelectionChange(e.nativeEvent.selection)
 			}
 			onFocus={onFocus}
 			onBlur={onBlur}
@@ -121,8 +217,10 @@ const makeStyles = (t: Theme) =>
 			paddingVertical: 6,
 		},
 		raw: { fontFamily: MONO, fontSize: 16, color: t.text },
-		// Syntax characters on lines you are not editing: practically zero size.
-		hidden: { fontSize: 1, color: "transparent" },
+		// Short syntax characters (**, ~~, [ ...) on lines you are not editing.
+		// Not "transparent" (exactly 0): on Android that counts as "no color
+		// set", so they would show up. Alpha 1/255 can't be seen.
+		hidden: { fontSize: 1, color: "#00000001" },
 		dim: { color: t.text + "55" },
 		heading: { fontWeight: "700" },
 		bold: { fontWeight: "700" },

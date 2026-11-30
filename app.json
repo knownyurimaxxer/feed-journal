@@ -49,7 +49,9 @@
 					"backgroundColor": "#001935",
 					"imageWidth": 288
 				}
-			]
+			],
+			"expo-status-bar",
+			"expo-video"
 		]
 	}
 }
